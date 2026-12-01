@@ -25,6 +25,15 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Base de datos y API
+
+- MySQL: `localhost:3306`, base `preprivado`, tabla `usuarios`.
+- API: `http://localhost:3001`, CORS habilitado para `http://localhost:3000`.
+- Endpoints: `POST /auth/login` y CRUD en `/usuarios`.
+- Las contraseñas se guardan con `scrypt` y nunca se devuelven en las consultas.
+- Consulta inicial de Edgar: `database/insert-usuario-edgar.sql`.
+- Para generar otro hash: `npm run password:hash -- "TuContraseña"`.
+
 ## Project setup
 
 ```bash
