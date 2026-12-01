@@ -103,6 +103,24 @@ function readPrecio(body: Record<string, unknown>): number {
   return Math.round(precio * 100) / 100;
 }
 
+function readProveedorId(body: Record<string, unknown>): number | null {
+  const value = body.id_proveedor;
+
+  if (value === undefined || value === null || value === '') {
+    return null;
+  }
+
+  const id = toNumber(value);
+
+  if (id === null || !Number.isInteger(id) || id <= 0) {
+    throw new BadRequestException(
+      'El proveedor seleccionado no es válido.',
+    );
+  }
+
+  return id;
+}
+
 function readStock(body: Record<string, unknown>): number {
   const value = body.stock;
 
@@ -159,6 +177,7 @@ export function parseCreateProduct(value: unknown): CreateProductInput {
     precio: readPrecio(value),
     stock: readStock(value),
     estado: parseEstado(value.estado),
+    id_proveedor: readProveedorId(value),
   };
 }
 
@@ -172,6 +191,7 @@ export function parseUpdateProduct(value: unknown): UpdateProductInput {
     descripcion: readDescripcion(value),
     precio: readPrecio(value),
     stock: readStock(value),
+    id_proveedor: readProveedorId(value),
   };
 }
 

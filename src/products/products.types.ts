@@ -12,6 +12,8 @@ export interface ProductRow extends RowDataPacket {
   stock: number;
   fecha_creacion: string | null;
   estado: ProductStatus;
+  id_proveedor: number | null;
+  proveedor_nombre: string | null;
 }
 
 export interface PublicProduct {
@@ -22,6 +24,8 @@ export interface PublicProduct {
   stock: number;
   fecha_creacion: string | null;
   estado: ProductStatus;
+  id_proveedor: number | null;
+  proveedor_nombre: string | null;
 }
 
 export interface CreateProductInput {
@@ -30,6 +34,7 @@ export interface CreateProductInput {
   precio: number;
   stock: number;
   estado: ProductStatus;
+  id_proveedor: number | null;
 }
 
 export interface UpdateProductInput {
@@ -37,4 +42,5 @@ export interface UpdateProductInput {
   descripcion: string;
   precio: number;
   stock: number;
+  id_proveedor: number | null;
 }

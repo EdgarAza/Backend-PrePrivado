@@ -22,6 +22,7 @@ describe('products validation', () => {
       precio: 45.5,
       stock: 12,
       estado: 'ACTIVO',
+      id_proveedor: null,
     });
 
     expect(
@@ -36,7 +37,26 @@ describe('products validation', () => {
       precio: 10,
       stock: 0,
       estado: 'ACTIVO',
+      id_proveedor: null,
     });
+  });
+
+  it('accepts a valid supplier and rejects invalid ones', () => {
+    expect(
+      parseCreateProduct({ ...validProduct, id_proveedor: '3' }),
+    ).toMatchObject({ id_proveedor: 3 });
+
+    expect(
+      parseCreateProduct({ ...validProduct, id_proveedor: null }),
+    ).toMatchObject({ id_proveedor: null });
+
+    expect(() =>
+      parseCreateProduct({ ...validProduct, id_proveedor: 0 }),
+    ).toThrow('El proveedor seleccionado no es válido.');
+
+    expect(() =>
+      parseCreateProduct({ ...validProduct, id_proveedor: 'abc' }),
+    ).toThrow('El proveedor seleccionado no es válido.');
   });
 
   it('rejects a missing name', () => {
@@ -75,6 +95,7 @@ describe('products validation', () => {
       descripcion: 'Bolsa de 500 gramos',
       precio: 45.5,
       stock: 12,
+      id_proveedor: null,
     });
 
     expect(parseEstadoInput({ estado: 'INACTIVO' })).toBe('INACTIVO');

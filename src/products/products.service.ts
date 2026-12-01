@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { SuppliersRepository } from '../suppliers/suppliers.repository.js';
 import { ProductsRepository } from './products.repository.js';
 import type { ProductRow, PublicProduct } from './products.types.js';
 import {
@@ -9,7 +14,10 @@ import {
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly repository: ProductsRepository) {}
+  constructor(
+    private readonly repository: ProductsRepository,
+    private readonly suppliers: SuppliersRepository,
+  ) {}
 
   async list(): Promise<PublicProduct[]> {
     const products = await this.repository.findAll();
@@ -22,6 +30,8 @@ export class ProductsService {
 
   async create(payload: unknown): Promise<PublicProduct> {
     const input = parseCreateProduct(payload);
+    await this.assertSupplierAssignable(input.id_proveedor);
+
     const id = await this.repository.create(input);
 
     return this.findByIdOrFail(id);
@@ -30,6 +40,7 @@ export class ProductsService {
   async update(id: number, payload: unknown): Promise<PublicProduct> {
     const input = parseUpdateProduct(payload);
     await this.findByIdOrFail(id);
+    await this.assertSupplierAssignable(input.id_proveedor);
 
     await this.repository.update(id, input);
 
@@ -57,6 +68,28 @@ export class ProductsService {
     }
   }
 
+  private async assertSupplierAssignable(
+    id: number | null,
+  ): Promise<void> {
+    if (id === null) {
+      return;
+    }
+
+    const supplier = await this.suppliers.findById(id);
+
+    if (!supplier) {
+      throw new BadRequestException(
+        'El proveedor seleccionado no existe.',
+      );
+    }
+
+    if (supplier.estado !== 'ACTIVO') {
+      throw new BadRequestException(
+        'El proveedor seleccionado está inactivo.',
+      );
+    }
+  }
+
   private async findByIdOrFail(id: number): Promise<PublicProduct> {
     const product = await this.repository.findById(id);
 
@@ -76,6 +109,9 @@ export class ProductsService {
       stock: product.stock,
       fecha_creacion: product.fecha_creacion,
       estado: product.estado,
+      id_proveedor:
+        product.id_proveedor === null ? null : Number(product.id_proveedor),
+      proveedor_nombre: product.proveedor_nombre ?? null,
     };
   }
 }

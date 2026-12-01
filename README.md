@@ -27,9 +27,11 @@
 
 ## Base de datos y API
 
-- MySQL: `localhost:3306`, base `preprivado`, tabla `usuarios`.
+- MySQL: `localhost:3306`, base `preprivado`, tablas `usuarios`, `productos` y `proveedores`.
 - API: `http://localhost:3001`, CORS habilitado para `http://localhost:3000`.
-- Endpoints: `POST /auth/login` y CRUD en `/usuarios` y `/productos`.
+- Endpoints: `POST /auth/login` y CRUD en `/usuarios`, `/productos` y `/proveedores`.
+- Los productos pueden registrarse sin proveedor (`id_proveedor` nulo) o con un proveedor existente y `ACTIVO`.
+- Un proveedor con productos asociados no se puede eliminar: primero deben reasignarse sus productos.
 - Las contraseñas se guardan con `scrypt` y nunca se devuelven en las consultas.
 - Consulta inicial de Edgar: `database/insert-usuario-edgar.sql`.
 - Para generar otro hash: `npm run password:hash -- "TuContraseña"`.
